@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="la_notification_own_used" text="Équipement personnel utilisé : %s" />
+        <text name="la_notification_unneeded" text="Plus nécessaire (tracteur rendu inutile par un engin automoteur) : %s" />
+        <text name="la_notification_rented" text="Loué : %s" />
+        <text name="la_notification_nothing_rented" text="Rien n'a dû être loué." />
+    </texts>
+</l10n>

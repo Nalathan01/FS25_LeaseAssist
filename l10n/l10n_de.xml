@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="la_notification_own_used" text="Eigene Ausrüstung genutzt: %s" />
+        <text name="la_notification_unneeded" text="Nicht benötigt (Zugmaschine durch Selbstfahrer überflüssig): %s" />
+        <text name="la_notification_rented" text="Gemietet: %s" />
+        <text name="la_notification_nothing_rented" text="Nichts musste gemietet werden." />
+    </texts>
+</l10n>

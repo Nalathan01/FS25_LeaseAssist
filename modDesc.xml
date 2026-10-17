@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<modDesc descVersion="113">
+    <author>Nalathan</author>
+    <version>1.0.0.0</version>
+    <iconFilename>icon_LeaseAssist.dds</iconFilename>
+
+    <title>
+        <en>Lease Assist</en>
+        <de>Miet-Assistent</de>
+        <fr>Assistant De Location</fr>
+    </title>
+
+    <description>
+        <en><![CDATA[Lease Assist checks your own fleet before renting equipment for a vanilla contract: only vehicles/implements you don't already own get leased, everything else you already have gets used instead. Work in progress.]]></en>
+        <de><![CDATA[Miet-Assistent prüft vor dem Ausleihen von Ausrüstung für einen nativen Auftrag zuerst den eigenen Fuhrpark: nur wirklich fehlende Fahrzeuge/Geräte werden noch gemietet, der Rest wird aus dem eigenen Bestand genutzt. Noch in Entwicklung.]]></de>
+        <fr><![CDATA[Assistant de location vérifie d'abord votre propre parc de véhicules avant de louer de l'équipement pour un contrat natif : seuls les véhicules/outils qui vous manquent sont loués, le reste provient de votre propre exploitation. En cours de développement.]]></fr>
+    </description>
+
+    <multiplayer supported="true" />
+
+    <extraSourceFiles>
+        <sourceFile filename="scripts/LeaseAssistCore.lua" />
+        <sourceFile filename="scripts/LeaseAssistEquipment.lua" />
+        <sourceFile filename="scripts/LeaseAssistNetwork.lua" />
+    </extraSourceFiles>
+
+    <l10n filenamePrefix="l10n/l10n" />
+</modDesc>
