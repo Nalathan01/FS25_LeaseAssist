@@ -50,7 +50,7 @@ LeaseAssist.MISSION_EQUIVALENT_CATEGORIES = {
     fertilizeMission = {FERTILIZERSPREADERS = true, MANURESPREADERS = true, SLURRYTANKS = true, SPRAYERS = true},
 }
 
-LeaseAssist.PASSIVE_TOWED_CATEGORIES = {TRAILERS = true, CUTTERTRAILERS = true, WEIGHTS = true, TRAILERSSEMI = true}
+LeaseAssist.PASSIVE_TOWED_CATEGORIES = {TRAILERS = true, CUTTERTRAILERS = true, TRAILERSSEMI = true}
 
 
 function LeaseAssist:isTruckSubstitutableByTractor(ownedCategory, rentalCategory, hasSemiTrailerEntry)
@@ -210,15 +210,11 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
     end
 
     local resolved = {}
-    local hasWeightEntry = false
     local hasSemiTrailerEntry = false
     for _, info in ipairs(mission.vehiclesToLoad) do
         local item = self:resolveStoreItem(info.filename)
         local category = item ~= nil and item.categoryName or nil
         table.insert(resolved, {info = info, category = category, neededPower = self:getNeededPowerKwForFilename(info.filename)})
-        if category == "WEIGHTS" then
-            hasWeightEntry = true
-        end
         if category == "TRAILERSSEMI" then
             hasSemiTrailerEntry = true
         end
@@ -229,7 +225,7 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
     local missionTypeName = mission.type ~= nil and mission.type.name or nil
 
     for _, entry in ipairs(resolved) do
-        if entry.category ~= nil and not self:isTowingSlotCategory(entry.category) then
+        if entry.category ~= nil and entry.category ~= "WEIGHTS" and not self:isTowingSlotCategory(entry.category) then
             local index = self:findBestOwnCandidate(entry, ownVehicles, claimed, missionTypeName, hasSemiTrailerEntry, nil)
             if index ~= nil then
                 entry.matchedOwn = ownVehicles[index]
@@ -241,7 +237,7 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
     local anyNeedsTowing = false
     local maxNeededPowerKw = nil
     for _, entry in ipairs(resolved) do
-        if not self:isTowingSlotCategory(entry.category) then
+        if entry.category ~= "WEIGHTS" and not self:isTowingSlotCategory(entry.category) then
             local needsTowing, neededPower = self:getEntryTowingDemand(entry)
             if needsTowing then
                 anyNeedsTowing = true
@@ -252,24 +248,28 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
         end
     end
 
+    local anyTractorReplacedByOwn = false
     for _, entry in ipairs(resolved) do
-        local skipAsTractorWithWeight = hasWeightEntry and LeaseAssist.TRACTOR_CATEGORIES[entry.category or ""] == true
-        if entry.category ~= nil and self:isTowingSlotCategory(entry.category) and not skipAsTractorWithWeight then
+        if entry.category ~= nil and self:isTowingSlotCategory(entry.category) then
             local index = self:findBestOwnCandidate(entry, ownVehicles, claimed, missionTypeName, hasSemiTrailerEntry, maxNeededPowerKw)
             if index ~= nil then
                 entry.matchedOwn = ownVehicles[index]
                 claimed[index] = true
+                if LeaseAssist.TRACTOR_CATEGORIES[entry.category] == true then
+                    anyTractorReplacedByOwn = true
+                end
             end
         end
     end
 
     local keptEntries = {}
     for _, entry in ipairs(resolved) do
-        local isTractorOrWeight = LeaseAssist.TRACTOR_CATEGORIES[entry.category or ""] == true or entry.category == "WEIGHTS"
+        local isTractor = LeaseAssist.TRACTOR_CATEGORIES[entry.category or ""] == true
+        local isWeight = entry.category == "WEIGHTS"
 
         if entry.matchedOwn ~= nil then
             table.insert(ownUsedNames, entry.matchedOwn.vehicle:getFullName())
-        elseif isTractorOrWeight and not anyNeedsTowing then
+        elseif (isTractor and not anyNeedsTowing) or (isWeight and (anyTractorReplacedByOwn or not anyNeedsTowing)) then
             table.insert(skippedAsUnneededNames, self:getDisplayName(entry.info.filename))
         else
             table.insert(keptEntries, entry.info)

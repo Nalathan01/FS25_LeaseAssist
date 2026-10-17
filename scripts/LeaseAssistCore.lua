@@ -67,6 +67,7 @@ function LeaseAssist:loadMap(name)
     if self.isClient then
         self:installInfoDialogSuppression()
         self:installContractDetailsPreviewHook()
+        self:installLeaseButtonHook()
     end
 end
 
