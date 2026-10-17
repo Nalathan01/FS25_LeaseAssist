@@ -19,9 +19,10 @@ function LeaseAssist:handleSpawnVehicles(mission)
     local ownUsedNames, stillRentedNames, skippedAsUnneededNames = self:filterVehiclesToLoad(mission, mission.farmId)
 
     if #ownUsedNames > 0 or #skippedAsUnneededNames > 0 then
-        mission.leaseAssistKeptFilenames = {}
-        for _, info in ipairs(mission.vehiclesToLoad) do
-            table.insert(mission.leaseAssistKeptFilenames, info.filename)
+        mission.leaseAssistFiltered = true
+        mission.leaseAssistKeptIndices = self:computeKeptIndices(mission)
+        if g_server ~= nil and mission.leaseAssistKeptIndices ~= nil then
+            g_server:broadcastEvent(LeaseAssistKeptVehiclesEvent.new(mission, mission.leaseAssistKeptIndices))
         end
         local message = self:buildRentSummaryMessage(ownUsedNames, stillRentedNames)
         LeaseAssistNotifyEvent.sendToConnection(message, nil)
@@ -29,15 +30,62 @@ function LeaseAssist:handleSpawnVehicles(mission)
 end
 
 
+function LeaseAssist:getFullVehicleGroup(mission)
+    if mission.vehicleGroupIdentifier == nil or mission.getVehicleGroupFromIdentifier == nil then
+        return nil
+    end
+    return (mission:getVehicleGroupFromIdentifier(mission.vehicleGroupIdentifier))
+end
+
+
+function LeaseAssist:computeKeptIndices(mission)
+    local fullList = self:getFullVehicleGroup(mission)
+    if fullList == nil or mission.vehiclesToLoad == nil then
+        return nil
+    end
+
+    local usedIndices = {}
+    local keptIndices = {}
+    for _, info in ipairs(mission.vehiclesToLoad) do
+        for index, fullInfo in ipairs(fullList) do
+            if not usedIndices[index] and fullInfo.filename == info.filename then
+                usedIndices[index] = true
+                table.insert(keptIndices, index)
+                break
+            end
+        end
+    end
+    return keptIndices
+end
+
+
+function LeaseAssist:applyKeptIndices(mission, keptIndices)
+    local fullList = self:getFullVehicleGroup(mission)
+    if fullList == nil then
+        return
+    end
+
+    local keptEntries = {}
+    for _, index in ipairs(keptIndices) do
+        if fullList[index] ~= nil then
+            table.insert(keptEntries, fullList[index])
+        end
+    end
+    mission.vehiclesToLoad = keptEntries
+    mission.leaseAssistFiltered = true
+    mission.leaseAssistKeptIndices = keptIndices
+end
+
+
 function LeaseAssist:saveKeptVehicles(mission, xmlFile, key)
-    if mission.leaseAssistKeptFilenames == nil then
+    if not mission.leaseAssistFiltered or mission.vehiclesToLoad == nil then
         return
     end
 
     local baseKey = key .. ".leaseAssist"
     xmlFile:setBool(baseKey .. "#filtered", true)
-    for index, filename in ipairs(mission.leaseAssistKeptFilenames) do
-        xmlFile:setString(string.format("%s.vehicle(%d)#filename", baseKey, index-1), filename)
+    for index, info in ipairs(mission.vehiclesToLoad) do
+        xmlFile:setString(string.format("%s.vehicle(%d)#filename", baseKey, index-1), info.filename)
     end
 end
 
@@ -69,7 +117,92 @@ function LeaseAssist:restoreKeptVehicles(mission, xmlFile, key)
     end
 
     mission.vehiclesToLoad = keptEntries
-    mission.leaseAssistKeptFilenames = savedFilenames
+    mission.leaseAssistFiltered = true
+    mission.leaseAssistKeptIndices = self:computeKeptIndices(mission)
+end
+
+
+function LeaseAssist:writeKeptIndices(streamId, keptIndices)
+    if streamWriteBool(streamId, keptIndices ~= nil) then
+        streamWriteUInt8(streamId, #keptIndices)
+        for _, index in ipairs(keptIndices) do
+            streamWriteUInt8(streamId, index)
+        end
+    end
+end
+
+
+function LeaseAssist:readKeptIndices(streamId)
+    if not streamReadBool(streamId) then
+        return nil
+    end
+
+    local keptIndices = {}
+    local count = streamReadUInt8(streamId)
+    for _ = 1, count do
+        table.insert(keptIndices, streamReadUInt8(streamId))
+    end
+    return keptIndices
+end
+
+
+function LeaseAssist:installMissionStreamHooks()
+    if AbstractMission == nil or AbstractMission.writeStream == nil or AbstractMission.readStream == nil then
+        self:logError(string.format("%s AbstractMission write/readStream nicht gefunden, Multiplayer Sync nicht installiert", self.LOG_PREFIX))
+        return
+    end
+
+    AbstractMission.writeStream = Utils.appendedFunction(AbstractMission.writeStream, function(mission, streamId, connection)
+        LeaseAssist:writeKeptIndices(streamId, mission.leaseAssistKeptIndices)
+    end)
+
+    AbstractMission.readStream = Utils.appendedFunction(AbstractMission.readStream, function(mission, streamId, connection)
+        local keptIndices = LeaseAssist:readKeptIndices(streamId)
+        if keptIndices ~= nil then
+            LeaseAssist:applyKeptIndices(mission, keptIndices)
+        end
+    end)
+end
+
+
+LeaseAssist:installMissionStreamHooks()
+
+
+LeaseAssistKeptVehiclesEvent = {}
+local LeaseAssistKeptVehiclesEvent_mt = Class(LeaseAssistKeptVehiclesEvent, Event)
+InitEventClass(LeaseAssistKeptVehiclesEvent, "LeaseAssistKeptVehiclesEvent")
+
+
+function LeaseAssistKeptVehiclesEvent.emptyNew()
+    return Event.new(LeaseAssistKeptVehiclesEvent_mt)
+end
+
+
+function LeaseAssistKeptVehiclesEvent.new(mission, keptIndices)
+    local self = LeaseAssistKeptVehiclesEvent.emptyNew()
+    self.mission = mission
+    self.keptIndices = keptIndices
+    return self
+end
+
+
+function LeaseAssistKeptVehiclesEvent:writeStream(streamId, connection)
+    NetworkUtil.writeNodeObject(streamId, self.mission)
+    LeaseAssist:writeKeptIndices(streamId, self.keptIndices)
+end
+
+
+function LeaseAssistKeptVehiclesEvent:readStream(streamId, connection)
+    self.mission = NetworkUtil.readNodeObject(streamId)
+    self.keptIndices = LeaseAssist:readKeptIndices(streamId)
+    self:run(connection)
+end
+
+
+function LeaseAssistKeptVehiclesEvent:run(connection)
+    if self.mission ~= nil and self.keptIndices ~= nil then
+        LeaseAssist:applyKeptIndices(self.mission, self.keptIndices)
+    end
 end
 
 
