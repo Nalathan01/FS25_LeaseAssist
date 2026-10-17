@@ -352,39 +352,50 @@ function LeaseAssist:installContractDetailsPreviewHook()
 end
 
 
+function LeaseAssist:isNothingToLease(mission)
+    if mission == nil or mission.farmId ~= nil or mission.vehiclesToLoad == nil then
+        return false
+    end
+
+    local farmId = g_currentMission ~= nil and g_currentMission:getFarmId() or nil
+    if farmId == nil then
+        return false
+    end
+
+    local currentList = mission.vehiclesToLoad
+    local originalList = LeaseAssist.previewRestoreByMission ~= nil and LeaseAssist.previewRestoreByMission[mission] or nil
+    if originalList ~= nil then
+        mission.vehiclesToLoad = originalList
+    end
+
+    local hadVehicles = #mission.vehiclesToLoad > 0
+    local keptCount = #self:computeVehicleFilterResult(mission, farmId).keptEntries
+    mission.vehiclesToLoad = currentList
+
+    return hadVehicles and keptCount == 0
+end
+
+
 function LeaseAssist:installLeaseButtonHook()
-    if InGameMenuContractsFrame == nil or InGameMenuContractsFrame.setButtonsForState == nil or AbstractMission == nil or AbstractMission.hasLeasableVehicles == nil then
+    if InGameMenuContractsFrame == nil or InGameMenuContractsFrame.setButtonsForState == nil then
         self:logError(string.format("%s InGameMenuContractsFrame:setButtonsForState nicht gefunden, Mieten Button Hook nicht installiert", self.LOG_PREFIX))
         return
     end
 
     InGameMenuContractsFrame.setButtonsForState = Utils.overwrittenFunction(InGameMenuContractsFrame.setButtonsForState, function(frame, superFunc, ...)
-        LeaseAssist.insideContractButtonUpdate = true
         local results = {superFunc(frame, ...)}
-        LeaseAssist.insideContractButtonUpdate = false
+
+        local contract = frame.getSelectedContract ~= nil and frame:getSelectedContract() or nil
+        if contract ~= nil and frame.menuButtonInfo ~= nil and LeaseAssist:isNothingToLease(contract.mission) then
+            for index = #frame.menuButtonInfo, 1, -1 do
+                if frame.menuButtonInfo[index].inputAction == InputAction.MENU_CANCEL then
+                    table.remove(frame.menuButtonInfo, index)
+                end
+            end
+            frame:setMenuButtonInfoDirty()
+        end
+
         return unpack(results)
-    end)
-
-    AbstractMission.hasLeasableVehicles = Utils.overwrittenFunction(AbstractMission.hasLeasableVehicles, function(mission, superFunc)
-        local hasLeasable = superFunc(mission)
-        if not hasLeasable or not LeaseAssist.insideContractButtonUpdate or mission.farmId ~= nil then
-            return hasLeasable
-        end
-
-        local farmId = g_currentMission ~= nil and g_currentMission:getFarmId() or nil
-        if farmId == nil then
-            return hasLeasable
-        end
-
-        local currentList = mission.vehiclesToLoad
-        local originalList = LeaseAssist.previewRestoreByMission ~= nil and LeaseAssist.previewRestoreByMission[mission] or nil
-        if originalList ~= nil then
-            mission.vehiclesToLoad = originalList
-        end
-        local keptCount = #LeaseAssist:computeVehicleFilterResult(mission, farmId).keptEntries
-        mission.vehiclesToLoad = currentList
-
-        return keptCount > 0
     end)
 end
 
