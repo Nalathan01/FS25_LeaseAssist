@@ -50,7 +50,7 @@ LeaseAssist.MISSION_EQUIVALENT_CATEGORIES = {
     fertilizeMission = {FERTILIZERSPREADERS = true, MANURESPREADERS = true, SLURRYTANKS = true, SPRAYERS = true},
 }
 
-LeaseAssist.PASSIVE_TOWED_CATEGORIES = {TRAILERS = true, CUTTERTRAILERS = true, TRAILERSSEMI = true}
+LeaseAssist.HARVESTER_MOUNTED_CATEGORIES = {CUTTERS = true, CORNHEADERS = true, FORAGEHARVESTERCUTTERS = true}
 
 
 function LeaseAssist:isTruckSubstitutableByTractor(ownedCategory, rentalCategory, hasSemiTrailerEntry)
@@ -190,13 +190,16 @@ function LeaseAssist:getEntryTowingDemand(entry)
             return false, nil
         end
 
-        local ownNeededPower = self:getNeededPowerKwForFilename(vehicle.configFileName)
-        local needsTowing = (ownNeededPower ~= nil and ownNeededPower > 0) or LeaseAssist.PASSIVE_TOWED_CATEGORIES[entry.matchedOwn.category] == true
-        return needsTowing, ownNeededPower
+        if LeaseAssist.HARVESTER_MOUNTED_CATEGORIES[entry.matchedOwn.category] == true then
+            return false, nil
+        end
+        return true, self:getNeededPowerKwForFilename(vehicle.configFileName)
     end
 
-    local needsTowing = (entry.neededPower ~= nil and entry.neededPower > 0) or LeaseAssist.PASSIVE_TOWED_CATEGORIES[entry.category or ""] == true
-    return needsTowing, entry.neededPower
+    if entry.isMotorized or LeaseAssist.HARVESTER_MOUNTED_CATEGORIES[entry.category or ""] == true then
+        return false, nil
+    end
+    return true, entry.neededPower
 end
 
 
@@ -214,7 +217,8 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
     for _, info in ipairs(mission.vehiclesToLoad) do
         local item = self:resolveStoreItem(info.filename)
         local category = item ~= nil and item.categoryName or nil
-        table.insert(resolved, {info = info, category = category, neededPower = self:getNeededPowerKwForFilename(info.filename)})
+        local isMotorized = item ~= nil and item.specs ~= nil and item.specs.power ~= nil
+        table.insert(resolved, {info = info, category = category, isMotorized = isMotorized, neededPower = self:getNeededPowerKwForFilename(info.filename)})
         if category == "TRAILERSSEMI" then
             hasSemiTrailerEntry = true
         end
