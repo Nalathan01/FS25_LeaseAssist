@@ -5,13 +5,7 @@ function LeaseAssist:installSpawnVehiclesHook()
     end
 
     AbstractMission.spawnVehicles = Utils.overwrittenFunction(AbstractMission.spawnVehicles, function(mission, superFunc)
-        local ok, err = pcall(function()
-            LeaseAssist:handleSpawnVehicles(mission)
-        end)
-        if not ok then
-            LeaseAssist:logError(string.format("%s Fehler beim Filtern der Miet Fahrzeuge: %s", LeaseAssist.LOG_PREFIX, tostring(err)))
-        end
-
+        LeaseAssist:handleSpawnVehicles(mission)
         return superFunc(mission)
     end)
 end
@@ -86,23 +80,13 @@ function LeaseAssist:installMissionSavegameHooks()
     end
 
     AbstractMission.saveToXMLFile = Utils.appendedFunction(AbstractMission.saveToXMLFile, function(mission, xmlFile, key)
-        local ok, err = pcall(function()
-            LeaseAssist:saveKeptVehicles(mission, xmlFile, key)
-        end)
-        if not ok then
-            LeaseAssist:logError(string.format("%s Fehler beim Speichern der Miet Filterung: %s", LeaseAssist.LOG_PREFIX, tostring(err)))
-        end
+        LeaseAssist:saveKeptVehicles(mission, xmlFile, key)
     end)
 
     AbstractMission.loadFromXMLFile = Utils.overwrittenFunction(AbstractMission.loadFromXMLFile, function(mission, superFunc, xmlFile, key)
         local success = superFunc(mission, xmlFile, key)
         if success then
-            local ok, err = pcall(function()
-                LeaseAssist:restoreKeptVehicles(mission, xmlFile, key)
-            end)
-            if not ok then
-                LeaseAssist:logError(string.format("%s Fehler beim Laden der Miet Filterung: %s", LeaseAssist.LOG_PREFIX, tostring(err)))
-            end
+            LeaseAssist:restoreKeptVehicles(mission, xmlFile, key)
         end
         return success
     end)
@@ -199,24 +183,16 @@ function LeaseAssist:installVehicleCostPreviewHook()
             return superFunc(mission)
         end
 
-        local ok, result = pcall(function()
-            local originalList = mission.vehiclesToLoad
-            local filterResult = LeaseAssist:computeVehicleFilterResult(mission, farmId)
-            if #filterResult.keptEntries == #originalList then
-                return superFunc(mission)
-            end
-
-            mission.vehiclesToLoad = filterResult.keptEntries
-            local cost = superFunc(mission)
-            mission.vehiclesToLoad = originalList
-            return cost
-        end)
-
-        if ok then
-            return result
+        local originalList = mission.vehiclesToLoad
+        local filterResult = LeaseAssist:computeVehicleFilterResult(mission, farmId)
+        if #filterResult.keptEntries == #originalList then
+            return superFunc(mission)
         end
-        LeaseAssist:logError(string.format("%s Fehler bei der Mietpreis Vorschau: %s", LeaseAssist.LOG_PREFIX, tostring(result)))
-        return superFunc(mission)
+
+        mission.vehiclesToLoad = filterResult.keptEntries
+        local cost = superFunc(mission)
+        mission.vehiclesToLoad = originalList
+        return cost
     end)
 end
 
@@ -230,26 +206,22 @@ function LeaseAssist:installContractDetailsPreviewHook()
     LeaseAssist.previewRestoreByMission = {}
 
     InGameMenuContractsFrame.updateDetailContents = Utils.overwrittenFunction(InGameMenuContractsFrame.updateDetailContents, function(frame, superFunc, ...)
-        local wasAlreadyInside = LeaseAssist.insideContractDetailsPreview
+        LeaseAssist:restorePreviewLists()
         LeaseAssist.insideContractDetailsPreview = true
 
-        local args = {...}
-        local ok, results = pcall(function()
-            return {superFunc(frame, unpack(args))}
-        end)
+        local results = {superFunc(frame, ...)}
 
-        if not wasAlreadyInside then
-            LeaseAssist.insideContractDetailsPreview = false
-            for mission, originalList in pairs(LeaseAssist.previewRestoreByMission) do
-                mission.vehiclesToLoad = originalList
-            end
-            LeaseAssist.previewRestoreByMission = {}
-        end
+        LeaseAssist.insideContractDetailsPreview = false
+        LeaseAssist:restorePreviewLists()
 
-        if ok then
-            return unpack(results)
-        end
-        LeaseAssist:logError(string.format("%s Fehler bei der Icon Vorschau: %s", LeaseAssist.LOG_PREFIX, tostring(results)))
-        return superFunc(frame, unpack(args))
+        return unpack(results)
     end)
+end
+
+
+function LeaseAssist:restorePreviewLists()
+    for mission, originalList in pairs(LeaseAssist.previewRestoreByMission) do
+        mission.vehiclesToLoad = originalList
+    end
+    LeaseAssist.previewRestoreByMission = {}
 end

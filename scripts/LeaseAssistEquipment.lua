@@ -8,12 +8,7 @@ function LeaseAssist:resolveStoreItem(filename)
         return nil
     end
 
-    local ok = pcall(function()
-        StoreItemUtil.loadSpecsFromXML(item)
-    end)
-    if not ok then
-        return nil
-    end
+    StoreItemUtil.loadSpecsFromXML(item)
 
     return item
 end
@@ -114,22 +109,19 @@ function LeaseAssist:getVehicleMotorPowerKw(vehicle)
     if vehicle == nil or vehicle.spec_motorized == nil or vehicle.configFileName == nil then
         return nil
     end
-    if Motorized == nil or Motorized.getSpecValuePower == nil then
-        return nil
-    end
 
     local item = self:resolveStoreItem(vehicle.configFileName)
-    if item == nil or item.specs == nil or item.specs.power == nil then
+    if item == nil then
         return nil
     end
 
-    local ok, power = pcall(function()
-        return Motorized.getSpecValuePower(item, vehicle, vehicle.configurations, nil, true)
-    end)
-    if ok and power ~= nil then
-        return tonumber(power)
+    local motorConfigId = vehicle.configurations ~= nil and vehicle.configurations.motor or nil
+    local motorConfigs = item.configurations ~= nil and item.configurations.motor or nil
+    if motorConfigId ~= nil and motorConfigs ~= nil and motorConfigs[motorConfigId] ~= nil and motorConfigs[motorConfigId].power ~= nil then
+        return tonumber(motorConfigs[motorConfigId].power)
     end
-    return tonumber(item.specs.power)
+
+    return item.specs ~= nil and tonumber(item.specs.power) or nil
 end
 
 
