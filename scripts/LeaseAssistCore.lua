@@ -21,7 +21,9 @@ function LeaseAssist:installInfoDialogSuppression()
 
     originalInfoDialogShow = InfoDialog.show
     InfoDialog.show = function(text, ...)
-        if LeaseAssist.suppressInfoDialogMsRemaining ~= nil and LeaseAssist.suppressInfoDialogMsRemaining > 0 then
+        if LeaseAssist.suppressInfoDialogMsRemaining ~= nil and LeaseAssist.suppressInfoDialogMsRemaining > 0
+            and g_i18n ~= nil and text == g_i18n:getText("contract_vehiclesAtShop") then
+            LeaseAssist.suppressInfoDialogMsRemaining = 0
             return
         end
         return originalInfoDialogShow(text, ...)
@@ -63,6 +65,7 @@ function LeaseAssist:loadMap(name)
     self.isLoaded = true
 
     self:installSpawnVehiclesHook()
+    self:installMissionStartConnectionHook()
     self:installVehicleCostPreviewHook()
     if self.isClient then
         self:installInfoDialogSuppression()

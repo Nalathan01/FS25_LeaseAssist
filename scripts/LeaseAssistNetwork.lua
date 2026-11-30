@@ -25,8 +25,26 @@ function LeaseAssist:handleSpawnVehicles(mission)
             g_server:broadcastEvent(LeaseAssistKeptVehiclesEvent.new(mission, mission.leaseAssistKeptIndices))
         end
         local message = self:buildRentSummaryMessage(ownUsedNames, stillRentedNames)
-        LeaseAssistNotifyEvent.sendToConnection(message, nil)
+        LeaseAssistNotifyEvent.sendToConnection(message, LeaseAssist.missionStartConnection)
     end
+end
+
+
+function LeaseAssist:installMissionStartConnectionHook()
+    if MissionStartEvent == nil or MissionStartEvent.run == nil then
+        self:logError(string.format("%s MissionStartEvent:run nicht gefunden, Spieler Verbindung fuer Meldung nicht verfuegbar", self.LOG_PREFIX))
+        return
+    end
+
+    MissionStartEvent.run = Utils.overwrittenFunction(MissionStartEvent.run, function(event, superFunc, connection)
+        LeaseAssist.missionStartConnection = nil
+        if connection ~= nil and not connection:getIsServer() then
+            LeaseAssist.missionStartConnection = connection
+        end
+        local results = {superFunc(event, connection)}
+        LeaseAssist.missionStartConnection = nil
+        return unpack(results)
+    end)
 end
 
 
@@ -200,6 +218,9 @@ end
 
 
 function LeaseAssistKeptVehiclesEvent:run(connection)
+    if connection == nil or not connection:getIsServer() then
+        return
+    end
     if self.mission ~= nil and self.keptIndices ~= nil then
         LeaseAssist:applyKeptIndices(self.mission, self.keptIndices)
     end
@@ -273,6 +294,9 @@ end
 
 function LeaseAssistNotifyEvent:run(connection)
     if self.message == nil or self.message == "" then
+        return
+    end
+    if connection ~= nil and not connection:getIsServer() then
         return
     end
     if g_leaseAssist ~= nil then
