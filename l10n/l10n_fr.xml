@@ -5,5 +5,19 @@
         <text name="la_notification_unneeded" text="Plus nécessaire (tracteur rendu inutile par un engin automoteur) : %s" />
         <text name="la_notification_rented" text="Loué : %s" />
         <text name="la_notification_nothing_rented" text="Rien n'a dû être loué." />
+        <text name="la_button_choose" text="Choisir le matériel" />
+        <text name="la_dialog_title" text="Assistant De Location" />
+        <text name="la_dialog_header_device" text="Matériel du contrat" />
+        <text name="la_dialog_header_source" text="Origine" />
+        <text name="la_dialog_state_own" text="Perso : %s" />
+        <text name="la_dialog_state_rent" text="Louer" />
+        <text name="la_dialog_state_rent_none" text="Louer (aucun en propre)" />
+        <text name="la_dialog_state_unneeded" text="Inutile" />
+        <text name="la_dialog_hint" text="Cliquez sur une ligne pour alterner entre votre matériel et la location" />
+        <text name="la_dialog_cost" text="Coût de location : %s" />
+        <text name="la_dialog_toggle" text="Changer" />
+        <text name="la_dialog_all_own" text="Utiliser le mien" />
+        <text name="la_dialog_all_rent" text="Tout louer" />
+        <text name="la_dialog_close" text="Terminé" />
     </texts>
 </l10n>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUIProfiles>
+    <Profile name="laDialogFrame" extends="fs25_dialogBg">
+        <size value="900px 580px" />
+    </Profile>
+    <Profile name="laHeaderBox" extends="fs25_statisticsHeaderBox" with="anchorTopStretchingX pivotTopLeft">
+        <position value="0px -90px" />
+        <height value="32px" />
+    </Profile>
+    <Profile name="laHeaderLeft" extends="baseReference" with="anchorMiddleLeft">
+        <size value="400px 32px" />
+        <textBold value="true" />
+        <textSize value="16px" />
+        <textColor value="$preset_colorWhite" />
+        <textUpperCase value="true" />
+        <textAlignment value="left" />
+        <textOffset value="96px 0px" />
+    </Profile>
+    <Profile name="laHeaderRight" extends="laHeaderLeft" with="anchorMiddleRight">
+        <textAlignment value="right" />
+        <textOffset value="-24px 0px" />
+    </Profile>
+    <Profile name="laList" extends="emptyPanel" with="anchorStretchingYLeft pivotTopLeft">
+        <position value="0px -130px" />
+        <absoluteSizeOffset value="0px 230px" />
+    </Profile>
+    <Profile name="laListItem" extends="baseReference" with="anchorTopStretchingX alternating">
+        <height value="58px" />
+        <imageColor value="$preset_fs25_colorGrey" />
+        <alternateBackgroundColor value="$preset_fs25_colorGreyDark_50" />
+    </Profile>
+    <Profile name="laCellIcon" extends="baseReference" with="anchorMiddleLeft">
+        <size value="54px 54px" />
+        <position value="24px 0px" />
+    </Profile>
+    <Profile name="laCellName" extends="baseReference" with="anchorMiddleLeft">
+        <size value="330px 58px" />
+        <position value="96px 0px" />
+        <textSize value="17px" />
+        <textAlignment value="left" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textSelectedColor value="$preset_fs25_colorMainDark" />
+        <textLayoutMode value="truncate" />
+    </Profile>
+    <Profile name="laCellOwn" extends="laCellName" with="anchorMiddleRight">
+        <size value="420px 58px" />
+        <position value="-24px 0px" />
+        <textBold value="true" />
+        <textAlignment value="right" />
+    </Profile>
+    <Profile name="laCellRent" extends="laCellOwn">
+        <textColor value="1 0.62 0.1 1" />
+    </Profile>
+    <Profile name="laCellUnneeded" extends="laCellOwn">
+        <textColor value="$preset_colorDisabled" />
+    </Profile>
+    <Profile name="laCostText" extends="baseReference" with="anchorBottomCenter">
+        <size value="820px 32px" />
+        <position value="0px 76px" />
+        <textBold value="true" />
+        <textSize value="22px" />
+        <textAlignment value="center" />
+        <textColor value="$preset_colorWhite" />
+    </Profile>
+    <Profile name="laHintText" extends="laCostText">
+        <position value="0px 106px" />
+        <textBold value="false" />
+        <textSize value="14px" />
+        <textColor value="$preset_colorDisabled" />
+    </Profile>
+</GUIProfiles>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUI onOpen="onOpen" onClose="onClose" onCreate="onCreate">
+    <GuiElement profile="newLayer" />
+    <Bitmap profile="dialogFullscreenBg" id="dialogBg" />
+    <GuiElement profile="laDialogFrame" id="dialogElement">
+        <ThreePartBitmap profile="fs25_dialogBgMiddle" />
+        <ThreePartBitmap profile="fs25_dialogBgTop" />
+        <ThreePartBitmap profile="fs25_dialogBgBottom" />
+        <GuiElement profile="fs25_dialogContentContainer">
+            <Text profile="dialogTitle" text="$l10n_la_dialog_title" position="0px -30px" />
+            <GuiElement profile="laHeaderBox">
+                <Text profile="laHeaderLeft" text="$l10n_la_dialog_header_device" />
+                <Text profile="laHeaderRight" text="$l10n_la_dialog_header_source" />
+                <ThreePartBitmap profile="fs25_lineSeparatorBottom" position="0px -2dp" />
+            </GuiElement>
+            <SmoothList profile="laList" id="equipmentList" onClick="onClickRow">
+                <ListItem profile="laListItem">
+                    <Bitmap profile="laCellIcon" name="icon" />
+                    <Text profile="laCellName" name="device" />
+                    <Text profile="laCellOwn" name="own" />
+                    <Text profile="laCellRent" name="rent" />
+                    <Text profile="laCellUnneeded" name="unneeded" />
+                </ListItem>
+            </SmoothList>
+            <Text profile="laHintText" text="$l10n_la_dialog_hint" />
+            <Text profile="laCostText" id="costText" text="" />
+        </GuiElement>
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="buttonOK" text="$l10n_la_dialog_toggle" onClick="onClickToggle" />
+            <Button profile="buttonExtra1" text="$l10n_la_dialog_all_own" onClick="onClickAllOwn" />
+            <Button profile="buttonActivate" text="$l10n_la_dialog_all_rent" onClick="onClickAllRent" />
+            <Button profile="buttonBack" text="$l10n_la_dialog_close" onClick="onClickBack" />
+        </BoxLayout>
+    </GuiElement>
+</GUI>

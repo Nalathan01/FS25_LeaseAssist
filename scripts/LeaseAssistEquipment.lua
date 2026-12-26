@@ -203,14 +203,16 @@ function LeaseAssist:getEntryTowingDemand(entry)
 end
 
 
-function LeaseAssist:computeVehicleFilterResult(mission, farmId)
+function LeaseAssist:computeVehicleFilterResult(mission, farmId, forced)
     local ownUsedNames = {}
     local stillRentedNames = {}
     local skippedAsUnneededNames = {}
 
     if mission == nil or mission.vehiclesToLoad == nil or #mission.vehiclesToLoad == 0 then
-        return {keptEntries = {}, ownUsedNames = ownUsedNames, stillRentedNames = stillRentedNames, skippedAsUnneededNames = skippedAsUnneededNames}
+        return {entries = {}, keptEntries = {}, ownUsedNames = ownUsedNames, stillRentedNames = stillRentedNames, skippedAsUnneededNames = skippedAsUnneededNames}
     end
+
+    forced = forced or self:getForcedRent(mission)
 
     local resolved = {}
     local hasSemiTrailerEntry = false
@@ -218,7 +220,7 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
         local item = self:resolveStoreItem(info.filename)
         local category = item ~= nil and item.categoryName or nil
         local isMotorized = item ~= nil and item.specs ~= nil and item.specs.power ~= nil
-        table.insert(resolved, {info = info, category = category, isMotorized = isMotorized, neededPower = self:getNeededPowerKwForFilename(info.filename)})
+        table.insert(resolved, {info = info, category = category, isMotorized = isMotorized, neededPower = self:getNeededPowerKwForFilename(info.filename), forced = forced[#resolved + 1] == true})
         if category == "TRAILERSSEMI" then
             hasSemiTrailerEntry = true
         end
@@ -229,7 +231,7 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
     local missionTypeName = mission.type ~= nil and mission.type.name or nil
 
     for _, entry in ipairs(resolved) do
-        if entry.category ~= nil and entry.category ~= "WEIGHTS" and not self:isTowingSlotCategory(entry.category) then
+        if not entry.forced and entry.category ~= nil and entry.category ~= "WEIGHTS" and not self:isTowingSlotCategory(entry.category) then
             local index = self:findBestOwnCandidate(entry, ownVehicles, claimed, missionTypeName, hasSemiTrailerEntry, nil)
             if index ~= nil then
                 entry.matchedOwn = ownVehicles[index]
@@ -254,7 +256,7 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
 
     local anyTractorReplacedByOwn = false
     for _, entry in ipairs(resolved) do
-        if entry.category ~= nil and self:isTowingSlotCategory(entry.category) then
+        if not entry.forced and entry.category ~= nil and self:isTowingSlotCategory(entry.category) then
             local index = self:findBestOwnCandidate(entry, ownVehicles, claimed, missionTypeName, hasSemiTrailerEntry, maxNeededPowerKw)
             if index ~= nil then
                 entry.matchedOwn = ownVehicles[index]
@@ -272,16 +274,19 @@ function LeaseAssist:computeVehicleFilterResult(mission, farmId)
         local isWeight = entry.category == "WEIGHTS"
 
         if entry.matchedOwn ~= nil then
+            entry.state = "own"
             table.insert(ownUsedNames, entry.matchedOwn.vehicle:getFullName())
-        elseif (isTractor and not anyNeedsTowing) or (isWeight and (anyTractorReplacedByOwn or not anyNeedsTowing)) then
+        elseif not entry.forced and ((isTractor and not anyNeedsTowing) or (isWeight and (anyTractorReplacedByOwn or not anyNeedsTowing))) then
+            entry.state = "unneeded"
             table.insert(skippedAsUnneededNames, self:getDisplayName(entry.info.filename))
         else
+            entry.state = "rent"
             table.insert(keptEntries, entry.info)
             table.insert(stillRentedNames, self:getDisplayName(entry.info.filename))
         end
     end
 
-    return {keptEntries = keptEntries, ownUsedNames = ownUsedNames, stillRentedNames = stillRentedNames, skippedAsUnneededNames = skippedAsUnneededNames}
+    return {entries = resolved, keptEntries = keptEntries, ownUsedNames = ownUsedNames, stillRentedNames = stillRentedNames, skippedAsUnneededNames = skippedAsUnneededNames}
 end
 
 

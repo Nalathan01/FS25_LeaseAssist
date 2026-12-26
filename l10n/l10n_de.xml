@@ -5,5 +5,19 @@
         <text name="la_notification_unneeded" text="Nicht benötigt (Zugmaschine durch Selbstfahrer überflüssig): %s" />
         <text name="la_notification_rented" text="Gemietet: %s" />
         <text name="la_notification_nothing_rented" text="Nichts musste gemietet werden." />
+        <text name="la_button_choose" text="Geräte wählen" />
+        <text name="la_dialog_title" text="Miet-Assistent" />
+        <text name="la_dialog_header_device" text="Gerät für den Auftrag" />
+        <text name="la_dialog_header_source" text="Kommt von" />
+        <text name="la_dialog_state_own" text="Eigenes: %s" />
+        <text name="la_dialog_state_rent" text="Mieten" />
+        <text name="la_dialog_state_rent_none" text="Mieten (kein eigenes)" />
+        <text name="la_dialog_state_unneeded" text="Nicht nötig" />
+        <text name="la_dialog_hint" text="Anklicken, um zwischen eigenem Gerät und Mieten zu wechseln" />
+        <text name="la_dialog_cost" text="Mietkosten: %s" />
+        <text name="la_dialog_toggle" text="Umschalten" />
+        <text name="la_dialog_all_own" text="Eigene nutzen" />
+        <text name="la_dialog_all_rent" text="Alles mieten" />
+        <text name="la_dialog_close" text="Fertig" />
     </texts>
 </l10n>

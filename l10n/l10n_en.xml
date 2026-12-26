@@ -5,5 +5,19 @@
         <text name="la_notification_unneeded" text="Not needed (tractor made unnecessary by self-propelled substitute): %s" />
         <text name="la_notification_rented" text="Leased: %s" />
         <text name="la_notification_nothing_rented" text="Nothing had to be leased." />
+        <text name="la_button_choose" text="Choose equipment" />
+        <text name="la_dialog_title" text="Lease Assist" />
+        <text name="la_dialog_header_device" text="Contract equipment" />
+        <text name="la_dialog_header_source" text="Source" />
+        <text name="la_dialog_state_own" text="Own: %s" />
+        <text name="la_dialog_state_rent" text="Lease" />
+        <text name="la_dialog_state_rent_none" text="Lease (none owned)" />
+        <text name="la_dialog_state_unneeded" text="Not needed" />
+        <text name="la_dialog_hint" text="Click a row to switch between your own machine and leasing" />
+        <text name="la_dialog_cost" text="Lease cost: %s" />
+        <text name="la_dialog_toggle" text="Switch" />
+        <text name="la_dialog_all_own" text="Use own" />
+        <text name="la_dialog_all_rent" text="Lease all" />
+        <text name="la_dialog_close" text="Done" />
     </texts>
 </l10n>

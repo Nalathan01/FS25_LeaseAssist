@@ -63,6 +63,7 @@ function LeaseAssist:loadMap(name)
     self.isServer = g_server ~= nil
     self.isClient = g_client ~= nil
     self.isLoaded = true
+    self:resetSelections()
 
     self:installSpawnVehiclesHook()
     self:installMissionStartConnectionHook()
@@ -71,6 +72,7 @@ function LeaseAssist:loadMap(name)
         self:installInfoDialogSuppression()
         self:installContractDetailsPreviewHook()
         self:installLeaseButtonHook()
+        LeaseAssistDialog.register()
     end
 end
 

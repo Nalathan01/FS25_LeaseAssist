@@ -365,6 +365,7 @@ function LeaseAssist:installContractDetailsPreviewHook()
     InGameMenuContractsFrame.updateDetailContents = Utils.overwrittenFunction(InGameMenuContractsFrame.updateDetailContents, function(frame, superFunc, ...)
         LeaseAssist:restorePreviewLists()
         LeaseAssist.insideContractDetailsPreview = true
+        frame.laDetailArgs = {...}
 
         local results = {superFunc(frame, ...)}
 
@@ -407,6 +408,7 @@ function LeaseAssist:installLeaseButtonHook()
     end
 
     InGameMenuContractsFrame.setButtonsForState = Utils.overwrittenFunction(InGameMenuContractsFrame.setButtonsForState, function(frame, superFunc, ...)
+        frame.laButtonArgs = {...}
         local results = {superFunc(frame, ...)}
 
         local contract = frame.getSelectedContract ~= nil and frame:getSelectedContract() or nil
@@ -418,6 +420,8 @@ function LeaseAssist:installLeaseButtonHook()
             end
             frame:setMenuButtonInfoDirty()
         end
+
+        LeaseAssist:addChooseButton(frame, contract)
 
         return unpack(results)
     end)

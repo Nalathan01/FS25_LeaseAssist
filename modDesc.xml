@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>Nalathan</author>
-    <version>1.0.0.0</version>
+    <version>1.0.0.1</version>
     <iconFilename>icon_LeaseAssist.dds</iconFilename>
 
     <title>
@@ -43,6 +43,8 @@ Merci de signaler les bugs uniquement via GitHub ou Forbidden Mods. Les commenta
         <sourceFile filename="scripts/LeaseAssistCore.lua" />
         <sourceFile filename="scripts/LeaseAssistEquipment.lua" />
         <sourceFile filename="scripts/LeaseAssistNetwork.lua" />
+        <sourceFile filename="scripts/LeaseAssistSelection.lua" />
+        <sourceFile filename="scripts/LeaseAssistDialog.lua" />
     </extraSourceFiles>
 
     <l10n filenamePrefix="l10n/l10n" />
