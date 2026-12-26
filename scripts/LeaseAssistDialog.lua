@@ -130,7 +130,14 @@ end
 
 function LeaseAssistDialog:onClickBack()
     self:close()
-    if self.onClosedCallback ~= nil then
-        self.onClosedCallback()
+end
+
+
+function LeaseAssistDialog:onClose()
+    LeaseAssistDialog:superClass().onClose(self)
+    local callback = self.onClosedCallback
+    self.onClosedCallback = nil
+    if callback ~= nil then
+        callback()
     end
 end
