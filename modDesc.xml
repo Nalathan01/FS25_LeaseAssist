@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<modDesc descVersion="116">
+<modDesc descVersion="117">
     <author>Nalathan</author>
-    <version>1.0.0.1</version>
+    <version>1.0.0.2</version>
     <iconFilename>icon_LeaseAssist.dds</iconFilename>
 
     <title>
@@ -16,25 +16,40 @@
 • Your own tractors replace the leased tractor if they are big and strong enough
 • Your own implements replace leased implements of the same type
 • Lease costs in the contracts menu show the reduced amount before you accept
+• "Choose equipment" lets you decide for each device whether to use your own or lease it
 
 GitHub: https://github.com/Nalathan01/FS25_LeaseAssist/issues
-Bug reports please only via GitHub or Forbidden Mods. Comments on other download sites cannot be read or answered.]]></en>
+Bug reports please only via GitHub or Forbidden Mods. Comments on other download sites cannot be read or answered.
+
+Changelog 1.0.0.2:
+- New window "Choose equipment" in the contracts menu
+- Multiplayer handling improved]]></en>
         <de><![CDATA[Miet-Assistent prüft vor dem Ausleihen von Geräten für einen Auftrag zuerst deinen eigenen Fuhrpark. Gemietet wird nur, was dir wirklich fehlt.
 
 • Eigene Traktoren ersetzen den Miettraktor, wenn sie groß und stark genug sind
 • Eigene Geräte ersetzen gleichartige Mietgeräte
 • Mietkosten im Auftragsmenü zeigen schon vor dem Annehmen den reduzierten Betrag
+• Über "Geräte wählen" entscheidest du je Gerät, ob das eigene genutzt oder gemietet wird
 
 GitHub: https://github.com/Nalathan01/FS25_LeaseAssist/issues
-Fehlermeldungen bitte nur über GitHub oder Forbidden Mods. Kommentare auf anderen Download-Seiten können nicht gelesen oder beantwortet werden.]]></de>
+Fehlermeldungen bitte nur über GitHub oder Forbidden Mods. Kommentare auf anderen Download-Seiten können nicht gelesen oder beantwortet werden.
+
+Changelog 1.0.0.2:
+- Neues Fenster "Geräte wählen" im Auftragsmenü
+- Verhalten im Mehrspieler verbessert]]></de>
         <fr><![CDATA[L'Assistant De Location vérifie d'abord votre propre parc avant de louer du matériel pour un contrat. Seul ce qui vous manque vraiment est loué.
 
 • Vos propres tracteurs remplacent le tracteur loué s'ils sont assez grands et puissants
 • Vos propres outils remplacent les outils loués du même type
 • Les frais de location dans le menu des contrats affichent déjà le montant réduit avant l'acceptation
+• « Choisir le matériel » permet de décider pour chaque outil si vous utilisez le vôtre ou le louez
 
 GitHub: https://github.com/Nalathan01/FS25_LeaseAssist/issues
-Merci de signaler les bugs uniquement via GitHub ou Forbidden Mods. Les commentaires sur les autres sites de téléchargement ne peuvent pas être lus ni traités.]]></fr>
+Merci de signaler les bugs uniquement via GitHub ou Forbidden Mods. Les commentaires sur les autres sites de téléchargement ne peuvent pas être lus ni traités.
+
+Changelog 1.0.0.2 :
+- Nouvelle fenêtre « Choisir le matériel » dans le menu des contrats
+- Comportement en multijoueur amélioré]]></fr>
     </description>
 
     <multiplayer supported="true" />
